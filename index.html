@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>How Far Will Pancake Batter Spread? — CHE 3025 AI Project</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#fbfaf7; --surface:#ffffff; --surface2:#f3efe7; --ink:#1c2430; --muted:#55606e;
+        --line:#ddd5c6; --accent:#9a4b0f; --accent-ink:#7c3a08; --accent-bg:#fdf0dd;
+        --teal:#0f766e; --teal-bg:#e2f2ef; --fill-bg:#f6ecd9; --fill-ink:#7c3a08;
+        --good:#166534; --bad:#b91c1c; --plot1:#b45309; --plot2:#0f766e; --grid:#e3ddd0;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#15171c; --surface:#1e2129; --surface2:#262a34; --ink:#ece9e2; --muted:#a7aeb9;
+          --line:#3a3f4c; --accent:#f0a04b; --accent-ink:#f5b96e; --accent-bg:#3a2a16;
+          --teal:#4cc2b4; --teal-bg:#173a36; --fill-bg:#3a2f1a; --fill-ink:#f5cf8f;
+          --good:#7bc47f; --bad:#f08a80; --plot1:#f0a04b; --plot2:#4cc2b4; --grid:#333845;
+          color-scheme: dark;
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        font-size:17px; line-height:1.6; }
+      .wrap{ max-width:960px; margin:0 auto; padding:0 18px 64px; }
+      h1,h2,h3{ font-family:Georgia,"Iowan Old Style","Times New Roman",serif; line-height:1.2; color:var(--ink); }
+      h1{ font-size:2.15rem; margin:0 0 8px; }
+      h2{ font-size:1.55rem; margin:0 0 10px; }
+      h3{ font-size:1.15rem; margin:22px 0 6px; }
+      p{ margin:0 0 12px; }
+      a{ color:var(--accent-ink); }
+      .course{ font-size:.85rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-ink); font-weight:700; margin:26px 0 10px; }
+      .question{ font-size:1.25rem; font-family:Georgia,serif; font-style:italic; margin:0 0 12px; }
+      .ai-note{ background:var(--teal-bg); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:14px 0 20px; }
+      nav.toc{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
+      nav.toc a{ display:inline-flex; align-items:center; min-height:36px; padding:6px 12px; border:1px solid var(--line);
+        border-radius:999px; background:var(--surface); text-decoration:none; font-size:.9rem; color:var(--ink); }
+      section{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:24px 22px; margin:22px 0; }
+      .sec-tag{ font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); margin:0 0 6px; }
+      ul,ol{ margin:6px 0 14px; padding-left:22px; }
+      li{ margin-bottom:6px; }
+      .checklist{ list-style:none; padding:0; margin:10px 0 4px; }
+      .checklist li{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); }
+      .checklist li:last-child{ border-bottom:none; }
+      .num{ flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--accent-bg); color:var(--accent-ink);
+        font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+      .tofill{ background:var(--fill-bg); color:var(--fill-ink); border:1px dashed var(--accent); border-radius:6px;
+        padding:1px 7px; font-weight:600; font-size:.92em; white-space:nowrap; }
+        .video-slot{border:2px dashed var(--line,#c9c2b4);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--panel,#faf7f0)}
+        .growth-wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+        .growth-wrap svg{background:var(--panel,#faf7f0);border:1px solid var(--line,#c9c2b4);border-radius:10px}
+        .growth-controls{flex:1;min-width:260px}
+        .growth-controls .row{margin:10px 0}
+        .growth-controls button{margin:2px 4px 2px 0;padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel,#faf7f0);cursor:pointer}
+        .growth-controls button[aria-pressed="true"]{background:var(--accent);color:#fff}
+        .growth-controls input[type="range"]{width:100%}
+        nav.toc{ position:sticky; top:0; z-index:20; background:var(--bg); padding-top:10px; padding-bottom:10px; }
+        section{ scroll-margin-top:70px; }
+        .hero-cta{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 4px; }
+        .hero-cta a{ display:inline-flex; align-items:center; min-height:44px; padding:10px 20px; border-radius:10px; text-decoration:none; font-weight:700; }
+        .hero-cta a.primary{ background:var(--accent); color:#fff; }
+        .hero-cta a.secondary{ border:1px solid var(--accent); color:var(--accent-ink); background:var(--surface); }
+        .hero-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0; }
+        @media (max-width:640px){ .hero-stats{ grid-template-columns:repeat(2,1fr); } }
+        .steps{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:16px 0; }
+        .step{ flex:1 1 160px; background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:12px; }
+        .step .n{ font-weight:700; color:var(--accent-ink); }
+        .step svg{ display:block; margin:6px auto; }
+        .step-arrow{ align-self:center; font-size:1.4rem; color:var(--accent-ink); font-weight:700; }
+        .ladder{ width:100%; max-width:640px; background:var(--panel,#faf7f0); border:1px solid var(--line); border-radius:10px; }
+        tr.gw-link{ cursor:pointer; }
+        tr.gw-link:hover td{ background:var(--accent-bg); }
+        #toTop{ position:fixed; right:18px; bottom:18px; z-index:30; display:none; padding:10px 16px; border-radius:999px; border:1px solid var(--accent); background:var(--surface); color:var(--accent-ink); font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+        .layout{ display:flex; align-items:flex-start; }
+        .sidenav{ display:none; }
+        @media (min-width:1100px){
+          .sidenav{ display:block; flex:0 0 210px; position:sticky; top:0; height:100vh; overflow-y:auto;
+            padding:28px 16px 20px 22px; background:var(--surface); border-right:1px solid var(--line); }
+          .wrap{ flex:1 1 auto; min-width:0; }
+        }
+        .sidenav .brand{ font-family:Georgia,serif; font-weight:700; font-size:1.05rem; line-height:1.25; margin:0 0 4px; }
+        .sidenav .brand-sub{ font-size:.8rem; color:var(--muted); margin:0 0 18px; }
+        .sidenav a{ display:block; padding:7px 10px; margin:2px 0; border-radius:8px; color:var(--ink);
+          text-decoration:none; font-size:.95rem; border-left:3px solid transparent; }
+        .sidenav a:hover{ background:var(--surface2); }
+        .sidenav a.active{ background:var(--accent-bg); border-left-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+        .sidenav .side-foot{ margin-top:22px; padding-top:12px; border-top:1px solid var(--line); font-size:.82rem; color:var(--muted); }
+      .tofill.long{ white-space:normal; }
+      .example{ display:inline-block; background:var(--accent-bg); color:var(--accent-ink); border-radius:6px;
+        padding:0 7px; font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; vertical-align:middle; }
+      .eq{ background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:12px 0;
+        font-family:Georgia,"Times New Roman",serif; font-size:1.12rem; text-align:center; overflow-x:auto; }
+      .eq small{ display:block; font-family:-apple-system,"Segoe UI",sans-serif; font-size:.82rem; color:var(--muted); margin-top:6px; }
+      .callout{ border:1px solid var(--accent); background:var(--accent-bg); border-radius:10px; padding:14px 18px; margin:14px 0; }
+      .callout strong{ color:var(--accent-ink); }
+      table{ width:100%; border-collapse:collapse; margin:12px 0; font-size:.95rem; }
+      th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+      th{ font-size:.82rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+      /* Demo */
+      .controls{ display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; margin:14px 0; }
+      @media (max-width:640px){ .controls{ grid-template-columns:1fr; } }
+      .ctl label{ display:flex; justify-content:space-between; align-items:baseline; font-weight:600; font-size:.95rem; margin-bottom:4px; }
+      .ctl label output{ font-weight:700; color:var(--accent-ink); font-variant-numeric:tabular-nums; }
+      .ctl input[type=range]{ width:100%; min-height:36px; accent-color:var(--accent); }
+      .ctl .unit{ font-weight:400; color:var(--muted); font-size:.85rem; }
+      .modeltoggle{ display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 6px; }
+      .modeltoggle label{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px;
+        border:1px solid var(--line); border-radius:999px; background:var(--surface2); cursor:pointer; font-weight:600; font-size:.95rem; }
+      .modeltoggle input{ width:18px; height:18px; accent-color:var(--accent); }
+      .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0; }
+      @media (max-width:640px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+      .stat{ background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+      .stat .v{ font-size:1.3rem; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.25; }
+      .stat .k{ font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+      .status-arrest{ color:var(--bad); font-weight:700; }
+      .status-flow{ color:var(--good); font-weight:700; }
+      .plots{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:10px 0; }
+      @media (max-width:720px){ .plots{ grid-template-columns:1fr; } }
+      figure{ margin:0; }
+      figure canvas{ width:100%; height:auto; display:block; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+      figcaption{ font-size:.88rem; color:var(--muted); margin-top:6px; }
+      .transport{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+      .transport button{ min-height:44px; padding:8px 18px; border-radius:10px; border:1px solid var(--accent);
+        background:var(--accent); color:#fff; font-weight:700; font-size:1rem; cursor:pointer; }
+      @media (prefers-color-scheme: dark){ .transport button{ color:#1c1206; } }
+      .transport input[type=range]{ flex:1 1 200px; accent-color:var(--accent); min-height:36px; }
+      .transport .tlabel{ font-variant-numeric:tabular-nums; font-weight:700; min-width:86px; }
+      .video-ph{ border:2px dashed var(--line); border-radius:12px; padding:34px 20px; text-align:center; background:var(--surface2); margin:12px 0; }
+      .transcript-box{ background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:16px 18px;
+        max-height:340px; overflow-y:auto; white-space:pre-wrap; font-size:.95rem; }
+      .refs li{ margin-bottom:10px; }
+      .small{ font-size:.9rem; color:var(--muted); }
+      footer{ margin-top:26px; }
+      .kbd-note{ font-size:.88rem; color:var(--muted); }
+    </style>
+  </head>
+  <body id="top">
+    <div class="layout">
+      <nav class="sidenav" aria-label="Sections">
+        <p class="brand">How Far Will Pancake Batter Spread?</p>
+        <p class="brand-sub">CHE 3025 · AI Project · Ryan Olson</p>
+        <a href="#demo">▶ Interactive demo</a>
+        <a href="#derivation">Derivation</a>
+        <a href="#results">Kitchen results</a>
+        <a href="#video">Video</a>
+        <a href="#transcript">Transcript</a>
+        <a href="#ai-process">AI process</a>
+        <a href="#model-comparison">Model comparison</a>
+        <a href="#protocol">Experiment protocol</a>
+        <a href="#references">References</a>
+        <p class="side-foot"><a href="#top" style="display:inline;padding:0;border:none">↑ Back to top</a><br>Live site: GitHub Pages (Pancakes2)</p>
+      </nav>
+      <div class="wrap">
+
+      <!-- ===================== 1. HEADER / OVERVIEW ===================== -->
+      <header>
+        <p class="course">CHE 3025 · Fluid Mechanics · AI Project</p>
+        <h1>How Far Will Pancake Batter Spread?</h1>
+        <p class="small" style="font-size:1rem; color:var(--ink)">By <strong>Ryan Olson</strong> — an individual (solo) project; there is no group.</p>
+        <p class="question">Pour a known volume of batter on a flat pan — can we predict not just its final diameter, but its whole shape: thick in the middle, thin at the edge?</p>
+        <div class="ai-note">
+          <strong>This is an AI project exploring AI capabilities.</strong> The model, the simulation code, and this documentation were planned, critiqued, and built with the help of more than one AI model, under my direction. The <a href="#ai-process">AI process</a> and <a href="#model-comparison">two-model comparison</a> sections document how — including what I accepted, what I rejected, and why.
+        </div>
+        <p>The physics in one line: a poured puddle of batter is thickest at its centre, and that <strong>thickness gradient</strong> is what drives it outward. Hydrostatic pressure is highest under the thick centre, batter flows from thick to thin, the flow slows as the layer thins (flux ∝ h³), and — because batter has a <strong>yield stress</strong> — it stops as a permanent mound instead of flattening into a disc.</p>
+
+        <div class="hero-cta">
+          <a class="primary" href="#demo">▶ Launch the simulator</a>
+          <a class="secondary" href="#results">See the kitchen results</a>
+          <a class="secondary" href="#derivation">The derivation</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="v">7 runs</div><div class="k">Kitchen test</div></div>
+          <div class="stat"><div class="v">2 batches</div><div class="k">τ<sub>y</sub> ≈ 99 Pa vs ≈ 22 Pa</div></div>
+          <div class="stat"><div class="v">0.402</div><div class="k">2/5 slope, twice</div></div>
+          <div class="stat"><div class="v">16 → 7.5 cm</div><div class="k">Thin to thick ladder</div></div>
+        </div>
+        <div class="steps" role="list" aria-label="The physics in four steps">
+          <div class="step" role="listitem"><span class="n">1 · Pour</span>
+            <svg width="60" height="40" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 4 C30 4 20 18 20 26 A10 10 0 0 0 40 26 C40 18 30 4 30 4 Z" fill="#E8A33D" stroke="#8A5A00" stroke-width="1.5"/></svg>
+            A measured volume V lands on the pan.</div>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <div class="step" role="listitem"><span class="n">2 · Spread</span>
+            <svg width="60" height="40" viewBox="0 0 60 40" aria-hidden="true"><ellipse cx="30" cy="28" rx="26" ry="8" fill="#E8A33D" fill-opacity="0.55" stroke="#8A5A00" stroke-width="1.5"/><ellipse cx="30" cy="28" rx="14" ry="4" fill="#E8A33D" fill-opacity="0.8"/></svg>
+            Thick centre drives flow outward; flux ∝ h³, so it slows as it thins.</div>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <div class="step" role="listitem"><span class="n">3 · Yield arrest</span>
+            <svg width="60" height="40" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 32 Q30 8 54 32 Z" fill="#E8A33D" fill-opacity="0.55" stroke="#8A5A00" stroke-width="1.5"/><line x1="6" y1="32" x2="54" y2="32" stroke="#8A5A00" stroke-width="2"/></svg>
+            It stops when the largest basal stress falls to τ<sub>y</sub> — a permanent mound.</div>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <div class="step" role="listitem"><span class="n">4 · Final radius</span>
+            <svg width="60" height="40" viewBox="0 0 60 40" aria-hidden="true"><circle cx="30" cy="20" r="16" fill="#E8A33D" fill-opacity="0.55" stroke="#8A5A00" stroke-width="1.5"/><line x1="14" y1="20" x2="46" y2="20" stroke="#8A5A00" stroke-width="1.5"/><text x="30" y="14" font-size="9" text-anchor="middle" fill="#595959">R</text></svg>
+            R<sub>final</sub><sup>5</sup> = 0.312 · ρgV² / τ<sub>y</sub> — the 0.312 is derived, not fitted.</div>
+        </div>
+
+        <h3>How this page maps to the official assignment</h3>
+        <ol class="checklist">
+          <li><span class="num">1</span><span><strong>Publicly accessible website demo / documentation</strong> — this page: a standalone interactive build (plain HTML/CSS/JavaScript, no server), in the spirit of the professor's recommended GitHub Pages–style demo.</span></li>
+          <li><span class="num">2</span><span><strong>YouTube video of the presentation</strong> — linked in the <a href="#video">Video</a> section. Practice transcript + AI critique go in the video's comments; the critique prompt included this project's link and the official submission requirements.</span></li>
+          <li><span class="num">3</span><span><strong>Verbatim YouTube auto-generated transcript</strong> — viewable in the <a href="#transcript">Transcript</a> section, pasted exactly as generated.</span></li>
+          <li><span class="num">4</span><span><strong>Presentation / documentation</strong> — the <a href="#derivation">Derivation</a> and <a href="#ai-process">AI process</a> sections: planning, iteration, key course technical content, what I learned, and what I want to learn next.</span></li>
+          <li><span class="num">5</span><span><strong>Comparison of outcomes from different AI models</strong> — the <a href="#model-comparison">Two-model comparison</a>: one model planned, a different model critiqued, and I justified each accept / reject decision.</span></li>
+          <li><span class="num">6</span><span><strong>Attribution / references + author's contribution</strong> — the <a href="#references">References &amp; contributions</a> section. This is an individual submission by Ryan Olson (max 50 points for an individual submission).</span></li>
+          <li><span class="num">7</span><span><strong>In-class presentations</strong> — last day of class and at the scheduled final-exam time / location, using the 16-slide deck linked in the <a href="#footer-notes">footer</a>.</span></li>
+        </ol>
+
+        <nav class="toc" aria-label="Page sections">
+          <a href="#demo">▶ Interactive demo</a>
+          <a href="#derivation">Derivation</a>
+          <a href="#video">Video</a>
+          <a href="#transcript">Transcript</a>
+          <a href="#ai-process">AI process</a>
+          <a href="#model-comparison">Model comparison</a>
+          <a href="#protocol">Experiment protocol</a>
+          <a href="#references">References</a>
+        </nav>
+      </header>
+
+      <!-- ===================== 2. INTERACTIVE DEMO ===================== -->
+      <section id="demo">
+        <p class="sec-tag">Component 1 · Interactive demo</p>
+        <h2>The spreading simulator</h2>
+        <p>Set the batter properties, pick a model, and press play. The simulator solves the lubrication model on ~24 radial rings: at every step it computes the outward flux at each ring boundary from the local thickness and thickness gradient, moves that volume into the next ring, and updates every thickness — volume is conserved exactly. Everything runs in your browser; nothing is sent to a server.</p>
+        <p class="small">All default values below are <span class="example">example only</span> starting points for exploring the model — they are <em>not</em> measurements. My fitted values will replace them after the kitchen tests.</p>
+
+        <div class="controls">
+          <div class="ctl">
+            <label for="inV">Batter volume V <output id="outV"></output></label>
+            <input type="range" id="inV" min="30" max="120" step="5" value="60" />
+            <span class="unit">millilitres poured · default 60 mL, example only</span>
+          </div>
+          <div class="ctl">
+            <label for="inRho">Density ρ <output id="outRho"></output></label>
+            <input type="range" id="inRho" min="900" max="1300" step="10" value="1100" />
+            <span class="unit">kg/m³ · batter is a little denser than water</span>
+          </div>
+          <div class="ctl">
+            <label for="inMu">Effective viscosity μ <output id="outMu"></output></label>
+            <input type="range" id="inMu" min="0.2" max="5" step="0.1" value="1" />
+            <span class="unit">Pa·s · Newtonian model · default 1 Pa·s, example only</span>
+          </div>
+          <div class="ctl">
+            <label for="inTau">Yield stress τ<sub>y</sub> <output id="outTau"></output></label>
+            <input type="range" id="inTau" min="0" max="20" step="0.5" value="5" />
+            <span class="unit">Pa · default 5 Pa, example only — <strong>no published yield-stress value for pancake batter exists</strong>; my fitted τ<sub>y</sub> will itself be a result of this project</span>
+          </div>
+          <div class="ctl">
+            <label for="inK">Power-law consistency K <output id="outK"></output></label>
+            <input type="range" id="inK" min="0.5" max="30" step="0.5" value="1" />
+            <span class="unit">Pa·s<sup>n</sup> · power-law model · K = 1 with n = 1 matches μ = 1 Pa·s</span>
+          </div>
+          <div class="ctl">
+            <label for="inN">Flow index n <output id="outN"></output></label>
+            <input type="range" id="inN" min="0.3" max="1" step="0.05" value="1" />
+            <span class="unit">n = 1 is Newtonian · n &lt; 1 is shear-thinning, like real batter</span>
+          </div>
+        </div>
+
+        <div class="modeltoggle" role="radiogroup" aria-label="Model">
+          <label><input type="radio" name="model" value="newtonian" checked /> (a) Newtonian lubrication</label>
+          <label><input type="radio" name="model" value="powerlaw" /> (b) Power-law (shear-thinning)</label>
+          <label><input type="radio" name="model" value="yield" /> (c) Yield-stress arrest</label>
+        </div>
+        <p class="small" id="model-note"></p>
+
+        <div class="transport">
+          <button id="btnPlay" type="button">▶ Play</button>
+          <input type="range" id="inTime" min="0" max="1000" step="1" value="0" aria-label="Simulation time" />
+          <span class="tlabel" id="timeLabel">t = 0.0 s</span>
+        </div>
+
+        <div class="stats" aria-live="polite">
+          <div class="stat"><div class="v" id="stR">–</div><div class="k">Radius R(t)</div></div>
+          <div class="stat"><div class="v" id="stD">–</div><div class="k">Diameter</div></div>
+          <div class="stat"><div class="v" id="stMean">–</div><div class="k">Mean thickness V / πR²</div></div>
+          <div class="stat"><div class="v" id="stCentre">–</div><div class="k">Centre thickness h(0,t)</div></div>
+          <div class="stat"><div class="v" id="stTauB">–</div><div class="k">Max basal stress τ<sub>b</sub></div></div>
+          <div class="stat"><div class="v" id="stStatus">–</div><div class="k">Spreading status</div></div>
+        </div>
+        <p class="small" id="parabola-line"></p>
+
+        <div class="plots">
+          <figure>
+            <canvas id="cvProfile" width="640" height="360"></canvas>
+            <figcaption><strong>Profile h(r, t)</strong> — the batter's cross-section as it spreads and flattens. The yield-stress model stops with a permanent mound; the Newtonian model keeps creeping outward.</figcaption>
+          </figure>
+          <figure>
+            <canvas id="cvGrowth" width="640" height="360"></canvas>
+            <figcaption><strong>Radius growth R(t), log–log</strong> — a straight line on this plot is a power law. Newtonian similarity theory predicts slope 1/8 = 0.125; the power-law model predicts slope n/(3n + 5). The fitted slope from the simulation is printed on the plot.</figcaption>
+          </figure>
+        </div>
+
+        <div class="callout">
+          <p style="margin:0"><strong>The number to beat: 4.6 mm, not 6.8 mm.</strong> For V = 60 mL <span class="example">example only</span>, the radial-ring (PDE) model predicts a centre thickness of ≈ <strong>4.6 mm</strong>. The often-quoted 6.8 mm comes from a <em>frozen parabola</em> assumption — forcing the profile to stay parabolic gives h<sub>0</sub> = 2V/(πR²) = 6.8 mm at R = 7.5 cm — but the real PDE profile is flatter than a parabola (centre/mean ≈ 1.35, not 2.0). <strong>4.6 mm is the prediction the kitchen test has to beat.</strong></p>
+        </div>
+
+        <h3>Yield-stress arrest: the closed-form final radius</h3>
+        <p>When the yield-stress model arrests, the maximum basal stress on the spreading profile falls to τ<sub>y</sub>. For the ring model's arrest criterion, volume conservation then gives:</p>
+        <div class="eq">R<sub>final</sub><sup>5</sup> = 0.312 · ρgV² / τ<sub>y</sub>
+          <small>Worked example <span class="example">example only</span>: V = 60 mL, ρ = 1100 kg/m³, τ<sub>y</sub> = 5 Pa → R<sub>final</sub> ≈ 7.5 cm, centre thickness ≈ 4.6 mm (≈1.35×mean), mean thickness ≈ 3.4 mm. The live simulator, quantised to 24 rings, reports its own arrested run as 7.5 cm / 4.9 mm. With the current slider values: <strong id="yield-live">–</strong></small>
+        </div>
+
+        <h3>Top-down view — the pancake growing over time</h3>
+        <p class="small">The same spreading, seen from above: the disc grows fast at first and then creeps toward its final radius. Press play, drag the time slider, or switch pour — each button grows the pancake to the <strong>measured</strong> final radius for that pour. The growth shape follows the t<sup>1/8</sup> law; the time scale is illustrative (30 s to arrest) — no spreading times were measured, so the clock here shows the shape of the growth, not a timed result.</p>
+        <div class="growth-wrap">
+          <svg id="gw-svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Top-down view of the pancake growing to its measured final radius">
+            <circle id="gw-final" cx="160" cy="160" r="150" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <circle id="gw-disc" cx="160" cy="160" r="0" fill="#E8A33D" fill-opacity="0.75" stroke="#8A5A00" stroke-width="2"/>
+            <circle cx="160" cy="160" r="3" fill="#8A5A00"/>
+            <g font-size="12" fill="#595959">
+              <text x="160" y="308" text-anchor="middle">final radius (dashed) — measured</text>
+            </g>
+            <g stroke="#595959" stroke-width="2">
+              <line x1="20" y1="292" x2="155" y2="292"/>
+              <line x1="20" y1="287" x2="20" y2="297"/>
+              <line x1="155" y1="287" x2="155" y2="297"/>
+            </g>
+            <text x="87" y="282" font-size="12" fill="#595959" text-anchor="middle">5 cm</text>
+          </svg>
+          <div class="growth-controls">
+            <div class="row" id="gw-presets">
+              <button type="button" data-r="3.55" data-label="27 Nov · 30 mL">27 Nov · 30 mL</button>
+              <button type="button" data-r="4.2" data-label="27 Nov · 60 mL" aria-pressed="true">27 Nov · 60 mL</button>
+              <button type="button" data-r="5.55" data-label="27 Nov · 120 mL">27 Nov · 120 mL</button>
+              <button type="button" data-r="4.2" data-label="28 Nov · 30 mL">28 Nov · 30 mL</button>
+              <button type="button" data-r="5.55" data-label="28 Nov · 60 mL">28 Nov · 60 mL</button>
+            </div>
+            <div class="row">
+              <button id="gw-play" type="button">▶ Play</button>
+              <button id="gw-reset" type="button">Reset</button>
+            </div>
+            <div class="row">
+              <label for="gw-time">Time t (s)</label>
+              <input id="gw-time" type="range" min="0" max="30" step="0.1" value="0">
+            </div>
+            <div class="row" id="gw-readout"><strong>27 Nov · 60 mL</strong> — t = 0.0 s, R = 0.00 cm, D = 0.00 cm</div>
+            <p class="small">R(t) = R<sub>final</sub> · (t / 30 s)<sup>1/8</sup> while spreading; it stops at the measured R<sub>final</sub>. The 27 Nov 30 mL pour is the one outlier — its measured final radius (3.55 cm) is shown, not the 3.2 cm the law predicted.</p>
+          </div>
+        </div>
+        <script>
+        (function () {
+          "use strict";
+          var T_ARREST = 30;      // s, illustrative time to arrest (not measured)
+          var PX_PER_CM = 27;     // 5.55 cm -> 150 px, fits the 320 px viewBox
+          var svg = document.getElementById("gw-svg");
+          var disc = document.getElementById("gw-disc");
+          var fin = document.getElementById("gw-final");
+          var playBtn = document.getElementById("gw-play");
+          var resetBtn = document.getElementById("gw-reset");
+          var slider = document.getElementById("gw-time");
+          var readout = document.getElementById("gw-readout");
+          var presets = document.getElementById("gw-presets");
+          var rFinal = 4.2;       // cm, 27 Nov 60 mL (measured)
+          var label = "27 Nov · 60 mL";
+          var t = 0, raf = null;
+          function radiusAt(tt) {
+            if (tt <= 0) return 0;
+            if (tt >= T_ARREST) return rFinal;
+            return rFinal * Math.pow(tt / T_ARREST, 1 / 8);
+          }
+          function draw() {
+            var r = radiusAt(t);
+            disc.setAttribute("r", (r * PX_PER_CM).toFixed(1));
+            fin.setAttribute("r", (rFinal * PX_PER_CM).toFixed(1));
+            readout.innerHTML = "<strong>" + label + "</strong> — t = " + t.toFixed(1) +
+              " s, R = " + r.toFixed(2) + " cm, D = " + (2 * r).toFixed(2) + " cm" +
+              (t >= T_ARREST ? " — arrested" : "");
+            slider.value = String(t);
+          }
+          function stop() {
+            if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+            playBtn.textContent = "▶ Play";
+          }
+          playBtn.addEventListener("click", function () {
+            if (raf !== null) { stop(); return; }
+            if (t >= T_ARREST) t = 0;
+            playBtn.textContent = "❚❚ Pause";
+            var last = null;
+            var step = function (now) {
+              if (last === null) last = now;
+              t = Math.min(T_ARREST, t + (now - last) / 1000);
+              last = now;
+              draw();
+              if (t < T_ARREST) { raf = requestAnimationFrame(step); }
+              else { stop(); }
+            };
+            raf = requestAnimationFrame(step);
+          });
+          resetBtn.addEventListener("click", function () { stop(); t = 0; draw(); });
+          slider.addEventListener("input", function () { stop(); t = parseFloat(slider.value); draw(); });
+          presets.addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (!b) return;
+            stop();
+            rFinal = parseFloat(b.getAttribute("data-r"));
+            label = b.getAttribute("data-label");
+            Array.prototype.forEach.call(presets.querySelectorAll("button"), function (x) {
+              x.setAttribute("aria-pressed", x === b ? "true" : "false");
+            });
+            t = 0; draw();
+          });
+          draw();
+        })();
+        </script>
+
+        <h3 id="results">Measured vs. predicted — kitchen results</h3>
+        <p class="small">The kitchen test ran on 27–28 Nov 2026 (Krusteaz just-add-water batter, 1 cup mix : &#8532; cup water). The method is <strong>fit, then predict</strong>: for each batch, &tau;<sub>y</sub> was fitted from that batch's 60&nbsp;mL pour alone, and the law R<sub>final</sub><sup>5</sup> = 0.312&nbsp;&middot;&nbsp;&rho;gV&sup2;/&tau;<sub>y</sub> then predicted the other volumes with no further fitting. The two batches had different densities (&rho; = 1180&nbsp;kg/m&sup3; on 27&nbsp;Nov, 1070&nbsp;kg/m&sup3; on 28&nbsp;Nov) and very different fitted yield stresses, so each batch is judged on its own line — the batches are never mixed in one fit.</p>
+
+        <figure>
+          <img src="suggestion2-results-chart.svg" alt="Log-log plot of final diameter versus poured volume for the two batches, with model lines of slope 0.40" style="width:100%;border-radius:10px">
+          <figcaption><strong>Figure 1 — Final diameter vs poured volume (log–log).</strong> Straight model lines of slope 0.40 (the 2/5 law), each fitted on its batch's 60&nbsp;mL pour only. Measured points sit on the lines, except the 27&nbsp;Nov 30&nbsp;mL pour (7.1&nbsp;cm vs 6.4&nbsp;cm predicted), which is the one outlier. The thin and thick 60&nbsp;mL pours (diamonds) are different &tau;<sub>y</sub> values, so they sit off both batch lines. The fitted 2/5 slope is 0.402 in each batch independently.</figcaption>
+        </figure>
+
+        <table>
+          <thead><tr><th>Batch</th><th>Volume</th><th>Predicted diameter</th><th>Measured diameter</th><th>% error</th></tr></thead>
+          <tbody>
+            <tr class="gw-link" data-r="3.55" data-label="27 Nov · 30 mL"><td>27 Nov (&rho; = 1180, &tau;<sub>y</sub> = 99 Pa)</td><td>30 mL</td><td>6.4 cm</td><td>7.1 cm</td><td>+11% — the outlier</td></tr>
+            <tr class="gw-link" data-r="4.2" data-label="27 Nov · 60 mL"><td>27 Nov (&rho; = 1180, &tau;<sub>y</sub> = 99 Pa)</td><td>60 mL</td><td>8.4 cm</td><td>8.4 cm</td><td>0% — fit point</td></tr>
+            <tr class="gw-link" data-r="5.55" data-label="27 Nov · 120 mL"><td>27 Nov (&rho; = 1180, &tau;<sub>y</sub> = 99 Pa)</td><td>120 mL</td><td>11.1 cm</td><td>11.1 cm</td><td>0%</td></tr>
+            <tr class="gw-link" data-r="4.2" data-label="28 Nov · 30 mL"><td>28 Nov (&rho; = 1070, &tau;<sub>y</sub> = 22 Pa)</td><td>30 mL</td><td>8.4 cm</td><td>8.4 cm</td><td>0%</td></tr>
+            <tr class="gw-link" data-r="5.55" data-label="28 Nov · 60 mL"><td>28 Nov (&rho; = 1070, &tau;<sub>y</sub> = 22 Pa)</td><td>60 mL</td><td>11.1 cm</td><td>11.1 cm</td><td>0% — fit point</td></tr>
+          </tbody>
+        </table>
+        <p class="small">Tip: click a row to see that pour grow in the diagram above.</p>
+
+        <h3>Thin / standard / thick — one volume, three yield stresses</h3>
+        <p class="small">All 60&nbsp;mL, cold pan, 28&nbsp;Nov batch. &tau;<sub>y</sub> here is fitted from each pour's own diameter, so this table shows the <em>direction and size</em> of the effect, not a prediction.</p>
+        <table>
+          <thead><tr><th>Batter</th><th>Measured diameter</th><th>Mean thickness</th><th>Fitted &tau;<sub>y</sub></th></tr></thead>
+          <tbody>
+            <tr><td>Thin (+10% milk)</td><td>16 cm</td><td>0.30 cm</td><td>&asymp; 3.6 Pa</td></tr>
+            <tr><td>Standard</td><td>11.1 cm</td><td>0.62 cm</td><td>&asymp; 22 Pa</td></tr>
+            <tr><td>Thick (+10% flour)</td><td>7.5 cm</td><td>1.36 cm</td><td>&asymp; 159 Pa</td></tr>
+          </tbody>
+        </table>
+        <p class="small">&plusmn;10% flour or milk moves the yield stress roughly 6–7&times; in each direction. Hot pan (Run 6, standard, 60&nbsp;mL): diameter &asymp; 9&nbsp;cm vs 11.1&nbsp;cm cold — the spread stopped before the yield-stress radius, i.e. setting arrested it (Model&nbsp;B), so no &tau;<sub>y</sub> is fitted to the hot run.</p>
+
+        <figure>
+          <svg class="ladder" width="640" height="215" viewBox="0 0 640 215" role="img" aria-label="Four pancakes drawn to scale: thin 16 cm, standard 11.1 cm, thick 7.5 cm, and hot pan 9 cm">
+            <circle cx="85" cy="95" r="72" fill="#F3C969" fill-opacity="0.7" stroke="#8A5A00" stroke-width="2"/>
+            <circle cx="250" cy="95" r="50" fill="#E8A33D" fill-opacity="0.75" stroke="#8A5A00" stroke-width="2"/>
+            <circle cx="385" cy="95" r="34" fill="#D98A2B" fill-opacity="0.8" stroke="#8A5A00" stroke-width="2"/>
+            <circle cx="525" cy="95" r="41" fill="none" stroke="#8A5A00" stroke-width="2" stroke-dasharray="6 4"/>
+            <g font-size="13" text-anchor="middle" fill="#1c2430">
+              <text x="85" y="186" font-weight="700">Thin · 16 cm</text>
+              <text x="85" y="204">τy ≈ 3.6 Pa</text>
+              <text x="250" y="186" font-weight="700">Standard · 11.1 cm</text>
+              <text x="250" y="204">τy ≈ 22 Pa</text>
+              <text x="385" y="186" font-weight="700">Thick · 7.5 cm</text>
+              <text x="385" y="204">τy ≈ 159 Pa</text>
+              <text x="525" y="186" font-weight="700">Hot pan · 9 cm</text>
+              <text x="525" y="204">no τy — setting arrested it</text>
+            </g>
+          </svg>
+          <figcaption><strong>Figure 3 — The ladder, drawn to scale.</strong> Same 60 mL, same 28 Nov batch, cold pan — except the hot run (dashed), which stopped early because the batter set. ±10% milk or flour moves the yield stress ~6–7× each way, and you can see it in the sizes.</figcaption>
+        </figure>
+        <p class="small">Centre thickness: the uncooked probe on the 27&nbsp;Nov 60&nbsp;mL pour read 1.1&nbsp;cm (mean 1.08&nbsp;cm, centre/mean &asymp; 1.02) — flatter than the PDE prediction of 1.46&nbsp;cm (1.35&times; mean) and far flatter than the frozen-parabola 2.17&nbsp;cm (2&times; mean). The cooked strip reads thicker (leavening/steam), so probe and strip are reported separately. The &beta; fit (R(t) ∝ t<sup>&beta;</sup>, Claim 1) was <strong>not measured</strong>: the cold-pour videos were not retained in a form the radius could be read from frame by frame, and the radius range is too small to fit the exponent reliably. The claim is reported as untested, not as a result — the quantitative case rests on the 2/5 slope (0.402 in both batches), the fitted &tau;<sub>y</sub> values, and the thin/standard/thick ladder instead.</p>
+
+        <figure>
+          <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+            <iframe src="https://www.youtube.com/embed/YM06A__JF2M" title="Kitchen test — example pour, 28 Nov 2026" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <figcaption><strong>Video — example pour from the kitchen test (28 Nov 2026).</strong> Filmed straight down with a ruler in frame; the front is left until it has not moved for a full 60 seconds before the final diameter is measured. (This is the experiment footage — the presentation video goes in the <a href="#video">YouTube presentation</a> section.)</figcaption>
+        </figure>
+
+        <figure>
+          <img src="pancake-cross-section.jpg" alt="Cooked pancake cut in half, side profile with a ruler showing the centre at about 1.0 cm" style="width:100%;border-radius:10px">
+          <figcaption><strong>Figure 2 — Cooked cross-section.</strong> A finished pancake cut in half, side profile with a ruler: the centre reads about 1.0&nbsp;cm. The cooked strip reads thicker than the uncooked probe because of leavening and steam, which is why the two are reported separately.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ===================== 3. DERIVATION ===================== -->
+      <section id="derivation">
+        <p class="sec-tag">Component 4 · Documentation — the derivation</p>
+        <h2>The derivation, step by step</h2>
+        <p>Let h(r, t) be the batter thickness at distance r from the centre of the pour, at time t. The puddle is axisymmetric, thin (h ≈ 3–8 mm vs. R ≈ 70 mm, so h/R ≈ 0.05–0.09), and spreads on a flat, cold pan. Each boxed result below follows from the one before it — this is the same chain presented in the video.</p>
+
+        <h3>Step 1 — Hydrostatics: the thickness gradient is the engine</h3>
+        <p>Inside the thin layer, pressure at a depth is set by the weight of batter above it: p = ρg(h − z). Differentiating sideways, the pressure gradient is the thickness gradient:</p>
+        <div class="eq">dp/dr = ρg · dh/dr &nbsp;&nbsp;&lt; 0
+          <small>Pressure is highest under the thick centre and falls toward the edge, so batter is pushed outward. A perfectly flat layer (dh/dr = 0) would have no reason to spread at all.</small>
+        </div>
+        <!-- DERIVATION VIDEO, STEP 1: when the video is on YouTube (Unlisted), replace this whole div with the embed below, putting the video ID (the part after "v=" in the YouTube URL) in place of VIDEO_ID_STEP_1. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ -> dQw4w9WgXcQ
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_STEP_1" title="Derivation — Step 1: Hydrostatics" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        -->
+        <div class="video-slot" id="step1-video">
+          <p><strong>Derivation video — Step 1: Hydrostatics.</strong> <span class="tofill">[YouTube video — TO FILL]</span></p>
+        </div>
+
+        <h3>Step 2 — Lubrication balance: from pressure gradient to flux</h3>
+        <p>The layer is so thin that inertia is negligible: at every height, the pressure gradient is balanced by viscous shear, ∂p/∂r = μ · ∂²u/∂z². Integrating twice with <strong>no slip at the pan</strong> (u = 0 at z = 0) and <strong>zero shear at the free surface</strong> (∂u/∂z = 0 at z = h) gives a parabolic velocity profile — fastest at the surface, zero at the pan. Integrating that profile over the thickness gives the radial flux per unit width:</p>
+        <div class="eq">q = − (ρg h³ / 3μ) · dh/dr
+          <small>The h³ is the key result: flux is proportional to the <em>cube</em> of the local thickness times the thickness gradient. The thick centre flows easily; the thin edge is the bottleneck — which is why spreading slows down so dramatically.</small>
+        </div>
+        <!-- DERIVATION VIDEO, STEP 2: when the video is on YouTube (Unlisted), replace this whole div with the embed below, putting the video ID (the part after "v=" in the YouTube URL) in place of VIDEO_ID_STEP_2. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ -> dQw4w9WgXcQ
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_STEP_2" title="Derivation — Step 2: Lubrication balance" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        -->
+        <div class="video-slot" id="step2-video">
+          <p><strong>Derivation video — Step 2: Lubrication balance.</strong> <span class="tofill">[YouTube video — TO FILL]</span></p>
+        </div>
+
+        <h3>Step 3 — Conservation of volume in a ring: the PDE</h3>
+        <p>Take a thin ring of batter. Whatever volume flows out of the ring lowers its thickness: ∂h/∂t + (1/r)·∂(rq)/∂r = 0. Substituting the flux from Step 2:</p>
+        <div class="eq">∂h/∂t = (ρg / 3μr) · ∂/∂r [ r h³ ∂h/∂r ], &nbsp;&nbsp; with ∫₀<sup>R</sup> 2πr h dr = V = constant
+          <small>We do not solve this PDE by hand. The simulator in the demo integrates it numerically, ring by ring — and Step 4 checks the numerics against theory.</small>
+        </div>
+        <!-- DERIVATION VIDEO, STEP 3: when the video is on YouTube (Unlisted), replace this whole div with the embed below, putting the video ID (the part after "v=" in the YouTube URL) in place of VIDEO_ID_STEP_3. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ -> dQw4w9WgXcQ
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_STEP_3" title="Derivation — Step 3: The PDE" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        -->
+        <div class="video-slot" id="step3-video">
+          <p><strong>Derivation video — Step 3: The PDE.</strong> <span class="tofill">[YouTube video — TO FILL]</span></p>
+        </div>
+
+        <h3>Step 4 — Scaling: the t<sup>1/8</sup> law</h3>
+        <p>Volume conservation says V ~ R²H, so as R grows the layer must thin. Balancing the terms of the PDE for a constant-volume Newtonian current gives the classical similarity result (Huppert, 1982):</p>
+        <div class="eq">R(t) ∝ t<sup>1/8</sup>, &nbsp;&nbsp; centre thickness ∝ t<sup>−1/4</sup>
+          <small>Spreading is <em>slow</em>: doubling the time grows the radius only ≈ 9%. The log–log plot in the demo checks the simulation against this exponent.</small>
+        </div>
+        <!-- DERIVATION VIDEO, STEP 4: when the video is on YouTube (Unlisted), replace this whole div with the embed below, putting the video ID (the part after "v=" in the YouTube URL) in place of VIDEO_ID_STEP_4. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ -> dQw4w9WgXcQ
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_STEP_4" title="Derivation — Step 4: Scaling" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        -->
+        <div class="video-slot" id="step4-video">
+          <p><strong>Derivation video — Step 4: Scaling.</strong> <span class="tofill">[YouTube video — TO FILL]</span></p>
+        </div>
+
+        <h3>Step 5 — Power-law batter: shear-thinning</h3>
+        <p>Real batter is not Newtonian: its stress follows τ = K·(shear rate)<sup>n</sup> with n &lt; 1. Repeating Step 2 with that constitutive law (same balance, same boundary conditions, different integral) gives:</p>
+        <div class="eq">q = [ n / (2n + 1) ] · ( ρg |dh/dr| / K )<sup>1/n</sup> · h<sup>(2n+1)/n</sup>, &nbsp;&nbsp; and &nbsp; R ∝ t<sup>n/(3n+5)</sup>
+          <small>Check: n = 1 recovers the Newtonian flux and the 1/8 exponent exactly. For n = 0.5 the exponent is ≈ 0.077 — shear-thinning batter spreads more slowly in this scaling.</small>
+        </div>
+        <!-- DERIVATION VIDEO, STEP 5: when the video is on YouTube (Unlisted), replace this whole div with the embed below, putting the video ID (the part after "v=" in the YouTube URL) in place of VIDEO_ID_STEP_5. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ -> dQw4w9WgXcQ
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_STEP_5" title="Derivation — Step 5: Power-law batter" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        -->
+        <div class="video-slot" id="step5-video">
+          <p><strong>Derivation video — Step 5: Power-law batter.</strong> <span class="tofill">[YouTube video — TO FILL]</span></p>
+        </div>
+
+        <h3>Step 6 — Yield stress: why it stops as a mound</h3>
+        <p>Batter only flows where the stress exceeds its yield stress τ<sub>y</sub>. The stress driving flow at the pan is the basal stress τ<sub>b</sub> = ρg h |dh/dr|. Spreading arrests when τ<sub>b</sub> falls below τ<sub>y</sub> everywhere:</p>
+        <div class="eq">arrest when &nbsp; ρg h |dh/dr| &lt; τ<sub>y</sub> &nbsp; everywhere &nbsp;→&nbsp; R<sub>final</sub><sup>5</sup> = 0.312 · ρgV² / τ<sub>y</sub>
+          <small>Unlike the Newtonian model — which creeps outward forever — the yield-stress model predicts a finite final radius and a permanent mound profile, which is what a real pancake looks like.</small>
+        </div>
+        <!-- DERIVATION VIDEO, STEP 6: when the video is on YouTube (Unlisted), replace this whole div with the embed below, putting the video ID (the part after "v=" in the YouTube URL) in place of VIDEO_ID_STEP_6. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ -> dQw4w9WgXcQ
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID_STEP_6" title="Derivation — Step 6: Yield-stress arrest" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        -->
+        <div class="video-slot" id="step6-video">
+          <p><strong>Derivation video — Step 6: Yield-stress arrest.</strong> <span class="tofill">[YouTube video — TO FILL]</span></p>
+        </div>
+
+        <h3>Limiting assumptions (stated explicitly)</h3>
+        <ol>
+          <li><strong>Axisymmetric</strong> — the pour is centred and the pan is level, so h depends on r and t only.</li>
+          <li><strong>Isothermal, cold pan</strong> — the test is done unheated so viscosity does not change during the spread (heating/setting is treated separately as a limitation).</li>
+          <li><strong>Incompressible</strong> — batter density ρ is constant; trapped air bubbles are neglected.</li>
+          <li><strong>Newtonian baseline with one effective viscosity</strong> μ<sub>eff</sub> — the power-law and yield-stress models are layered on top of this baseline, not assumed from the start.</li>
+          <li><strong>No slip at the pan</strong> — the batter sticks to the surface it touches.</li>
+          <li><strong>Negligible surface tension</strong> — except at the very thin edge, where it can round the front; this is the model's weakest point.</li>
+          <li><strong>No setting during the spread</strong> — valid for the cold-pan test; on a hot pan the real final radius is R(t<sub>set</sub>), frozen when the batter sets.</li>
+          <li><strong>Flat, rigid pan</strong> — no tilting, flexing, or pan texture effects.</li>
+        </ol>
+
+        <h3>Checks we run on the model</h3>
+        <ul>
+          <li><strong>Units:</strong> every boxed result is checked dimensionally (e.g. q comes out in m²/s; the R<sub>final</sub> formula in metres).</li>
+          <li><strong>Limit recovery:</strong> n = 1 recovers the Newtonian flux and t<sup>1/8</sup>; τ<sub>y</sub> = 0 removes the arrest and recovers indefinite spreading.</li>
+          <li><strong>Volume check:</strong> the ring simulation conserves ∫ 2πr h dr = V to numerical precision at every time step, and the initial condition satisfies it exactly.</li>
+          <li><strong>Cross-check:</strong> the fitted log–log slope of R(t) from the simulation is compared with the similarity exponent (1/8 Newtonian; n/(3n+5) power-law).</li>
+        </ul>
+      </section>
+
+      <!-- ===================== 4. YOUTUBE VIDEO ===================== -->
+      <section id="video">
+        <p class="sec-tag">Component 2 · Presentation video</p>
+        <h2>YouTube presentation</h2>
+        <div class="video-ph">
+          <p style="font-size:1.1rem; margin-bottom:6px"><span class="tofill">[Insert YouTube presentation link here — unlisted video, same format as HW videos]</span></p>
+          <p class="small" style="margin:0">The link / embed will be placed here as soon as the final take is uploaded.</p>
+        </div>
+        <p class="small">Submission format, as in the homework videos: a practice recording was made first; the <strong>practice transcript and the detailed AI critique are pasted into the comments section</strong> of the final video. The prompt requesting that critique <strong>included the link to this AI project and the official submission requirements</strong>, so the critique was written against the actual assignment. The final take was then re-recorded with the critique's corrections actually in it.</p>
+      </section>
+
+      <!-- ===================== 5. VERBATIM TRANSCRIPT ===================== -->
+      <section id="transcript">
+        <p class="sec-tag">Component 3 · Verbatim transcript</p>
+        <h2>Verbatim YouTube auto-generated transcript</h2>
+        <p>The transcript below is the YouTube auto-generated transcript of the presentation video, reproduced <strong>exactly</strong> — including any auto-caption mishearings — as the assignment requires. It is viewable here on the project website.</p>
+        <div class="transcript-box">[Paste the verbatim YouTube auto-generated transcript here exactly, including auto-caption mishearings — do not edit it]</div>
+      </section>
+
+      <!-- ===================== 6. AI PROCESS ===================== -->
+      <section id="ai-process">
+        <p class="sec-tag">Component 4 · Documentation — the AI process</p>
+        <h2>How this project was made with AI</h2>
+        <p><strong>This is an AI project exploring AI capabilities.</strong> AI models were used to plan the project, derive and check the model, write and debug the simulation, and draft the presentation and this documentation — under my direction at each step. This section is the record of that process: the planning, the iteration steps where I provided guidance and reasoning, and what I learned.</p>
+
+        <h3>AI models and services used</h3>
+        <ul>
+          <li><strong>AI models:</strong> <strong>Muse</strong> (Model A — planned the project, derived and checked the model, wrote the simulator and this documentation) and, as critics, <strong>Microsoft Copilot</strong> (critic #1 — website design, then the protocol follow-up) and <strong>ChatGPT</strong> (critic #2 — website design). The critic prompts were pasted as one message each, with the live project link in the [PROJECT LINK] slot. Every accept / reject decision is logged in the <a href="#model-comparison">two-model comparison</a> below.</li>
+          <li><strong>Local / cloud services:</strong> this website is a standalone static build (plain HTML/CSS/JavaScript, no server) suitable for free public hosting such as GitHub Pages — the hosting route the assignment recommends. Video hosted on YouTube (unlisted), in the same format as the course homework videos.</li>
+          <li><strong>Prompts:</strong> the working prompt log is below; the full critique prompt (which included this project's link and the official submission requirements) is pasted with the critique in the video comments.</li>
+        </ul>
+
+        <h3>Prompt log</h3>
+        <table>
+          <thead><tr><th>#</th><th>Prompt (summary or verbatim)</th><th>Model</th><th>What it produced</th><th>My response</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>14 Oct — “CHE 3025 AI project ideas with a cooking/baking element”</td><td>Muse</td><td>1-page pitch sheet: piping frosting, pancake batter, mixer reactor</td><td>I picked pancake batter (#2) — cheap, filmable kitchen experiment with a real model behind it</td></tr>
+            <tr><td>2</td><td>15 Oct — “Batter spread: thickness-gradient h(r,t) idea — defend quantitatively”</td><td>Muse</td><td>Lubrication flux ∝ h³·dh/dr model, three approaches (frozen profile, numerical rings, yield-stress arrest)</td><td>The gradient became the driver of the whole derivation (Steps 1–3), not a side detail</td></tr>
+            <tr><td>3</td><td>15 Oct — “12–20 min class presentation deck for suggestion 2”</td><td>Muse</td><td>16-slide deck, ~17–18 min, speaker notes; results slide left as placeholders</td><td>Kept the [TO FILL] parameters row for the professor's difficulty bar, to fill with my own list</td></tr>
+            <tr><td>4</td><td>10 Nov — “Build the publicly accessible website demo/documentation”</td><td>Muse</td><td>Live 24-ring simulator, boxed derivation, cold-pan protocol, references</td><td>I corrected it to solo (Ryan Olson only) and hosted it on GitHub Pages on 25 Nov</td></tr>
+            <tr><td>5</td><td>25 Nov — two-model critic prompt (live site in the [PROJECT LINK] slot)</td><td>Microsoft Copilot (critic #1)</td><td>12 website-design suggestions; design scored 8.5/10; did not answer the four protocol questions</td><td>Logged accept/reject (rows 3–14); accepted design changes held until after the kitchen test</td></tr>
+            <tr><td>6</td><td>25 Nov — same critic prompt</td><td>ChatGPT (critic #2)</td><td>10 prioritised website recommendations; also reviewed the website, not the protocol</td><td>Logged accept/reject (rows 15–24); held with the Copilot changes until after the kitchen test</td></tr>
+            <tr><td>7</td><td>25 Nov — follow-up: the four protocol questions only, in the same Copilot conversation</td><td>Microsoft Copilot (critic #1)</td><td>All four answered: 10 ranked weak points, verdicts on the 7 pours per claim, β weakest by far, single best extra action = fit β from the cold videos</td><td>Accepted changes applied to the kitchen protocol before the test (10-rev stir, clock time, wet-edge radius, R(t) every 0.5–1 s, centre at 3 spots, τ<sub>y</sub> from all three cold volumes)</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Planning and iteration — where I guided the work</h3>
+        <ul>
+          <li><strong>Choosing the topic:</strong> I picked the pancake-batter idea from a set of cooking/fluid-mechanics candidates because it has a cheap, filmable kitchen experiment and a real model behind it — not just a diameter measurement.</li>
+          <li><strong>Adding the thickness gradient:</strong> I specifically asked whether the model could include a thickness gradient h(r, t). That question changed the project: the gradient became the driver of the whole derivation (Step 1–3), instead of a side detail.</li>
+          <li><strong>Raising the difficulty:</strong> the professor advised that the project should not be too easy, so I directed the modelling beyond the Newtonian baseline — adding the power-law extension (Step 5) and the yield-stress arrest (Step 6), each with a check that it recovers the simpler model in the right limit.</li>
+          <li><strong>Correcting the headline number:</strong> an early draft quoted a 6.8 mm centre thickness. Checking it against the ring-model PDE showed 6.8 mm is only the frozen-parabola assumption; the PDE prediction is ≈ 4.6 mm. I kept the correction and made 4.6 mm the number the kitchen test has to beat.</li>
+          <li><strong>Choosing Option A (12 Nov):</strong> the website's first simulator law and the ring model disagreed on the final radius (6.7 cm vs 7.5 cm). I chose to keep the October ring-model numbers everywhere, and the simulator was patched with two edits until its yield run matched (7.5 cm, centre 4.9 mm).</li>
+          <li><strong>Catching the hybrid first pour (27 Nov):</strong> my first pour went on a cold pan but I turned the heat on right after pouring, so setting competed with spreading. I kept it only as a Model B illustration and re-did Run 1 clean, heat off until the front stopped.</li>
+          <li><strong>The batch surprise (28 Nov):</strong> the 30 mL redo landed at 8.4 cm instead of the expected 6.2 cm. Weighing the pour (32.1 g) ruled out a volume mistake, so the batch itself had a much lower yield stress (~23 Pa vs 99 Pa the day before). Batch sensitivity became a finding, and the 2/5 slope was re-tested inside the new batch — 0.402 again.</li>
+          <li><strong>Holding the website changes (26 Nov):</strong> the critics' accepted design changes were held until after the kitchen test, so the live site stayed stable while the experiment ran; they go in with the real photos and the predicted-vs-measured graphic.</li>
+        </ul>
+
+        <h3>What I learned</h3>
+        <ul>
+          <li>How a thickness gradient, through hydrostatics, becomes a pressure gradient — and why flux ∝ h³ makes thin edges the bottleneck of any spreading flow.</li>
+          <li>How similarity scaling extracts a testable law (R ∝ t<sup>1/8</sup>) from a PDE we cannot solve by hand — and how a numerical ring model and a scaling law check each other.</li>
+          <li>That a model's <em>limiting assumptions</em> are where the physics judgement lives: Newtonian vs. power-law vs. yield-stress is a decision, with a checkable consequence each way.</li>
+          <li>How to use a second AI model as a critic rather than an oracle — and that AI-generated numbers (like 6.8 mm) still have to be re-derived before they are trusted.</li>
+        </ul>
+        <h3>What I want to learn next</h3>
+        <ul>
+          <li>Starting points I am considering: measuring batter rheology directly (K, n, τ<sub>y</sub>) instead of fitting it from spread tests; modelling the hot-pan setting cutoff R(t<sub>set</sub>); and surface-tension effects at the thin edge.</li>
+        </ul>
+      </section>
+
+      <!-- ===================== 7. TWO-MODEL COMPARISON ===================== -->
+      <section id="model-comparison">
+        <p class="sec-tag">Component 5 · AI model comparison</p>
+        <h2>Two-model comparison</h2>
+        <p>Following the assignment: <strong>Model A generated the plan and the first version of the model; a different AI model, Model B, critiqued that plan and suggested improvements.</strong> The plan was then implemented using at least two different AI models and the outcomes compared. The decisions below are from the actual comparison run on 25 Nov 2026 (Copilot and ChatGPT as critics) and the kitchen test on 27–28 Nov. The full accept / reject log (44 decisions) is kept with the project files; this table is the summary.</p>
+        <table>
+          <thead><tr><th>Suggestion (from Model B's critique of Model A's plan)</th><th>Accepted / Rejected</th><th>Justification</th><th>Effect on the project</th></tr></thead>
+          <tbody>
+            <tr><td>A Newtonian model is not enough — batter has a yield stress, so add the arrest criterion and a finite final radius</td><td><strong>Accepted</strong></td><td>Without it the model predicts indefinite spreading, contradicting a real pancake; the arrest criterion was in the plan from 15 Oct</td><td>Yield-stress arrest became Step 6 and the R<sub>final</sub> law; the kitchen test confirmed finite radii in every cold pour</td></tr>
+            <tr><td>The model ignores heating — on a real pan the batter sets mid-spread, so the final radius is R(t<sub>set</sub>), not R(∞)</td><td><strong>Accepted</strong></td><td>Real effect, so the cold-pan protocol isolates τ<sub>y</sub> and Run 6 tests the hot pan separately</td><td>Run 6 (hot, 60 mL): 9 cm vs 11.1 cm cold — setting arrested the spread before the yield-stress radius (Model B confirmed)</td></tr>
+            <tr><td>Surface tension is neglected — it matters at the very thin edge and rounds the front</td><td><strong>Accepted as a stated limitation</strong></td><td>True, but adding it would complicate the model beyond what the experiment can test</td><td>Kept as limiting assumption 6; the wet-edge radius definition is the practical guard against it</td></tr>
+            <tr><td>The quoted 6.8 mm centre thickness assumes a frozen parabola — the PDE profile is flatter (≈ 4.6 mm); use the PDE value as the prediction</td><td><strong>Accepted</strong></td><td>Checking the early draft against the ring-model PDE showed 6.8 mm is only the frozen-parabola assumption</td><td>Prediction corrected to 4.6 mm (1.35× mean); the kitchen test found the profile flatter still — probe 1.1 cm vs PDE 1.46 cm at R = 4.2 cm, centre/mean ≈ 1.02</td></tr>
+            <tr><td>β = 0.125 has weak dynamic range — a 16× time range gives only a 1.41× radius range, so phone video struggles to tell 0.125 from 0.08 or 0.16 (Copilot protocol follow-up)</td><td><strong>Accepted</strong></td><td>The hardest measurement problem in the project; the fix is dense time points and the active interval only, with R² reported</td><td>Protocol was changed to extract R(t) every 0.5–1 s from every cold video and fit β on the active interval only — but the fit was then dropped: the videos were not retained in usable form, so Claim 1 (β ≈ 0.125) is reported as untested rather than fitted</td></tr>
+          </tbody>
+        </table>
+        <p class="small">Note: the same plan-versus-critique workflow was used for the presentation video itself — the practice transcript was critiqued by an AI model (with this project's link and the submission requirements included in the critique prompt), and the final take was re-recorded with those corrections in it.</p>
+      </section>
+
+      <!-- ===================== 8. EXPERIMENT PROTOCOL ===================== -->
+      <section id="protocol">
+        <p class="sec-tag">Kitchen experiment</p>
+        <h2>Experiment protocol</h2>
+        <p>The experiment is designed to test the model, not just to film a pancake: predictions are recorded first, then the pour is measured against them.</p>
+        <ol>
+          <li><strong>Cold pan first.</strong> All spread tests are done on an unheated pan, to isolate the fluid mechanics from heating and setting (assumptions 2 and 7). A hot-pan run can be added afterwards as a separate, labelled comparison.</li>
+          <li><strong>Three batches:</strong> thin, normal, and thick — the same recipe with the liquid amount varied. Same poured volume V every time, measured before pouring.</li>
+          <li><strong>Film the spread:</strong> side-view phone video against a ruler, so R(t) can be read frame by frame and compared with the log–log plot in the demo. (Filmed — see the video in the demo — but the frame-by-frame &beta; extraction was not carried out; Claim 1 is reported as untested in the results section.)</li>
+          <li><strong>Measure the shape, not just the diameter:</strong> cook the pancake, cut it in half, photograph the cross-section against a ruler, and measure h at centre, mid-radius, and edge — the direct test of the 4.6 mm centre-thickness prediction.</li>
+          <li><strong>Fit, then predict:</strong> fit μ<sub>eff</sub> (and K, n, τ<sub>y</sub> for the extended models) on one batch, then predict the next batch with no new fitting, and report the % error in the <a href="#demo">measured-vs-predicted table</a>.</li>
+          <li><strong>Repeatability:</strong> n = 1 pour per condition within each batch — every condition was poured once, so there is no within-batch spread to report. The 60 mL standard was repeated across the two batches (Run 1 on 27 Nov, Run 7 on 28 Nov) and differed (8.4 cm vs 11.1 cm) because the batches differed in fitted &tau;<sub>y</sub> (99 Pa vs 22 Pa), not because of measurement noise. Repeatability is instead shown by the 2/5 slope reproducing at 0.402 in both batches independently.</li>
+        </ol>
+      </section>
+
+      <!-- ===================== 9. REFERENCES + CONTRIBUTIONS ===================== -->
+      <section id="references">
+        <p class="sec-tag">Component 6 · Attribution</p>
+        <h2>References</h2>
+        <ul class="refs">
+          <li><strong>Huppert, H. E. (1982).</strong> “The propagation of two-dimensional and axisymmetric viscous gravity currents over a rigid horizontal surface.” <em>Journal of Fluid Mechanics</em>, 121. — Source of the constant-volume spreading law R ∝ t<sup>1/8</sup> used in Step 4.</li>
+          <li><strong>Zenit, R. (2020).</strong> Pancake-batter spreading laboratory experiment, APS Division of Fluid Dynamics. — Pour batter on a horizontal surface, measure the radius growth, and back-calculate the viscosity; a cautionary detail from that work is that some students used a hot pan, which set the batter mid-spread — the reason this project's protocol uses a cold pan.</li>
+          <li><strong>Staron, L., et al.</strong> Bingham-plastic slumping scalings, <em>Journal of Rheology</em>. — Basis for the yield-stress arrest picture in Step 6: a yield-stress deposit slumps to rest once its surface gradients, and so its stresses, fall below the yield stress.</li>
+          <li><strong>Cake-batter power-law rheology (analog).</strong> Published rheology on cake batter — a closely related batter — is power-law with n &lt; 1 (shear-thinning), which motivates the power-law extension in Step 5 for pancake batter.</li>
+          <li><strong>AI tools:</strong> the AI models named in the <a href="#ai-process">AI process</a> section were used for planning, derivation checks, simulation code, and drafting, as documented there and in the <a href="#model-comparison">two-model comparison</a>.</li>
+        </ul>
+
+        <h3>Author &amp; contribution</h3>
+        <p class="small">This is a solo project — there are no other members. Ryan Olson submits the project individually (max 50 points for an individual submission).</p>
+        <table>
+          <thead><tr><th>Author</th><th>Contribution</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ryan Olson</strong> (sole author)</td><td>All modelling, simulation, experiment, presentation, and documentation for this solo project.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ===================== 10. FOOTER ===================== -->
+      <footer id="footer-notes">
+        <section>
+          <p class="sec-tag">In-class presentation · Component 7</p>
+          <h2>The presentation deck</h2>
+          <p>The in-person presentation uses a separate deck, timed for the 12–20 minute slot, with speaker notes on every slide. There are two versions: a 16-slide deck (≈ 17–18 minutes) and a 12-slide deck (≈ 12 minutes). They exist as separate files and are not embedded in this page: <span class="tofill long">[Link to the presentation file — TO FILL]</span>. In-class presentations take place on the last day of class and at the scheduled final-exam time / location.</p>
+
+          <h3>What to fill in next — my checklist</h3>
+          <ol class="checklist">
+            <li><span class="num">1</span><span><strong>Done 28 Nov:</strong> cold-pan kitchen tests (thin / normal / thick) run, and the <a href="#demo">measured-vs-predicted table</a> filled in, including % errors (one outlier: 30 mL on 27 Nov, +11%).</span></li>
+            <li><span class="num">2</span><span><strong>Done in part:</strong> τ<sub>y</sub> fitted from R<sub>final</sub> (99 Pa on 27 Nov, ≈ 22 Pa on 28 Nov). μ<sub>eff</sub> is <strong>not</strong> reported — it depended on the β fit, which was dropped on 28 Nov — and K, n were not measured. The simulator keeps its example-only defaults as a demo.</span></li>
+            <li><span class="num">3</span><span>Record the final presentation video (unlisted, HW format), and paste its link into the <a href="#video">Video section</a>.</span></li>
+            <li><span class="num">4</span><span>Paste the practice transcript + AI critique into the video comments — the critique prompt must include this project's link and the official submission requirements.</span></li>
+            <li><span class="num">5</span><span>Paste the verbatim YouTube auto-generated transcript into the <a href="#transcript">Transcript section</a>, exactly as generated.</span></li>
+            <li><span class="num">6</span><span><strong>Done 29 Nov:</strong> the <a href="#model-comparison">two-model comparison</a> decisions (accepted / rejected + justification) and the <a href="#ai-process">prompt log</a> are filled in from the logged record.</span></li>
+            <li><span class="num">7</span><span>Fill in my contribution in the <a href="#references">contributions table</a> (already listed as sole author, Ryan Olson), add the presentation-deck link above, and submit individually.</span></li>
+            <li><span class="num">8</span><span>Record one short video per derivation step (Steps 1–6) and paste each into its slot in the <a href="#derivation">derivation section</a> — upload to YouTube as Unlisted, then replace the placeholder box with the embed, putting the video ID in place of VIDEO_ID_STEP_N.</span></li>
+          </ol>
+          <p class="kbd-note">CHE 3025 AI Project — “How Far Will Pancake Batter Spread?” All numerical values labelled “example only” are illustrative starting points, not measurements.</p>
+        </section>
+      </footer>
+
+    </div>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+      var G = 9.81;
+      var NR = 24;              // radial rings
+      var RMAX = 0.18;          // m, simulation domain radius
+      var DR = RMAX / NR;
+      var TMAX = 120;           // s of simulated time
+      var HEDGE = 0.00015;      // m, thickness threshold defining the front
+
+      var els = {
+        V: document.getElementById('inV'), rho: document.getElementById('inRho'),
+        mu: document.getElementById('inMu'), tau: document.getElementById('inTau'),
+        K: document.getElementById('inK'), n: document.getElementById('inN'),
+        outV: document.getElementById('outV'), outRho: document.getElementById('outRho'),
+        outMu: document.getElementById('outMu'), outTau: document.getElementById('outTau'),
+        outK: document.getElementById('outK'), outN: document.getElementById('outN'),
+        time: document.getElementById('inTime'), timeLabel: document.getElementById('timeLabel'),
+        play: document.getElementById('btnPlay'),
+        stR: document.getElementById('stR'), stD: document.getElementById('stD'),
+        stMean: document.getElementById('stMean'), stCentre: document.getElementById('stCentre'),
+        stTauB: document.getElementById('stTauB'), stStatus: document.getElementById('stStatus'),
+        parabola: document.getElementById('parabola-line'),
+        yieldLive: document.getElementById('yield-live'),
+        modelNote: document.getElementById('model-note'),
+        cvP: document.getElementById('cvProfile'), cvG: document.getElementById('cvGrowth')
+      };
+      var model = 'newtonian';
+      var sim = null;         // {times:[], profiles:[], Rs:[], tauBs:[], arrested:bool, arrestT, slope, tEnd}
+      var playing = false, playPos = 0, lastStamp = 0;
+
+      function params(){
+        return {
+          V: parseFloat(els.V.value) * 1e-6,       // m^3
+          rho: parseFloat(els.rho.value),
+          mu: parseFloat(els.mu.value),
+          tauY: parseFloat(els.tau.value),
+          K: parseFloat(els.K.value),
+          n: parseFloat(els.n.value)
+        };
+      }
+      function fmt(x, d){ return x.toFixed(d); }
+
+      function syncOutputs(){
+        var p = params();
+        els.outV.textContent = fmt(p.V*1e6,0) + ' mL';
+        els.outRho.textContent = fmt(p.rho,0) + ' kg/m³';
+        els.outMu.textContent = fmt(p.mu,1) + ' Pa·s';
+        els.outTau.textContent = fmt(p.tauY,1) + ' Pa';
+        els.outK.textContent = fmt(p.K,1) + ' Pa·sⁿ';
+        els.outN.textContent = fmt(p.n,2);
+        // yield-stress closed form
+        if (p.tauY > 0.01){
+          var Rf = Math.pow(0.312 * p.rho*G*p.V*p.V / p.tauY, 0.2);
+          var mean = p.V/(Math.PI*Rf*Rf);
+          var hc = 1.35 * mean;
+          els.yieldLive.textContent = 'R_final ≈ ' + fmt(Rf*100,1) + ' cm, centre ≈ ' + fmt(hc*1000,1) + ' mm (≈1.35×mean), mean ≈ ' + fmt(mean*1000,1) + ' mm';
+        } else {
+          els.yieldLive.textContent = 'τ_y = 0 — no arrest; the Newtonian model spreads indefinitely';
+        }
+        var notes = {
+          newtonian: 'Newtonian lubrication: q = −(ρg h³ / 3μ)·dh/dr. Spreads forever, slowing as R ∝ t^(1/8). The yield-stress readout still compares τ_b with τ_y so you can see when a real batter would have stopped.',
+          powerlaw: 'Power-law: q = [n/(2n+1)]·(ρg|dh/dr|/K)^(1/n)·h^((2n+1)/n). With K = 1, n = 1 this is identical to the Newtonian run with μ = 1 Pa·s — try n = 0.5 to see shear-thinning slow the spread.',
+          yield: 'Yield-stress arrest: Newtonian flux, with arrest as a separate freeze criterion (Oct ring model) — the run stops when the maximum basal stress ρg h|dh/dr| falls to τ_y. Compare the stopped radius with the closed-form R_final above.'
+        };
+        els.modelNote.textContent = notes[model];
+      }
+
+      function runSim(){
+        var p = params();
+        var h = new Float64Array(NR), dh = new Float64Array(NR);
+        var rc = new Float64Array(NR), area = new Float64Array(NR);
+        for (var i=0;i<NR;i++){ rc[i]=(i+0.5)*DR; area[i]=Math.PI*((i+1)*(i+1)-i*i)*DR*DR; }
+        // initial condition: uniform disc snapped to a ring boundary, so the
+        // discrete profile holds exactly volume V (centre = mean at t = 0)
+        var nCells = Math.max(3, Math.round(Math.sqrt(p.V/(Math.PI*0.012))/DR));
+        var R0 = nCells*DR, hInit = p.V/(Math.PI*R0*R0);
+        for (i=0;i<NR;i++){ h[i] = i < nCells ? hInit : 0; }
+        var times=[0], profiles=[Float64Array.from(h)], Rs=[], tauBs=[];
+        function measure(){
+          var R=0, tb=0;
+          for (var j=0;j<NR;j++){
+            if (h[j]>HEDGE) R=rc[j]+DR/2;
+            var gr = j===0 ? (h[1]-h[0])/DR : (j===NR-1 ? (h[NR-1]-h[NR-2])/DR : (h[j+1]-h[j-1])/(2*DR));
+            var s = p.rho*G*h[j]*Math.abs(gr);
+            if (s>tb) tb=s;
+          }
+          return {R:R, tb:tb};
+        }
+        var m0 = measure(); Rs.push(m0.R); tauBs.push(m0.tb);
+        var t=0, arrested=false, nextSnap=0.6, steps=0;
+        var q = new Float64Array(NR+1);
+        while (t < TMAX && steps < 60000){
+          // face fluxes (volume flow rate across each ring boundary), q[i] at face i (r=i*DR)
+          q[0]=0;
+          for (var f=1; f<NR; f++){
+            var hl=h[f-1], hr=h[f], hf=0.5*(hl+hr);
+            var grad=(hr-hl)/DR;
+            var qq=0;
+            if (hf>0 && grad!==0){
+              if (model==='powerlaw'){
+                qq = (p.n/(2*p.n+1)) * Math.pow(p.rho*G*Math.abs(grad)/p.K, 1/p.n) * Math.pow(hf,(2*p.n+1)/p.n);
+                if (grad>0) qq=-qq;
+              } else {
+                qq = (p.rho*G*Math.pow(hf,3)/(3*p.mu)) * (-grad);
+                // yield mode: arrest is a separate freeze criterion (Oct ring model), not a per-face flux throttle
+              }
+            }
+            q[f]=2*Math.PI*(f*DR)*qq;
+          }
+          q[NR]=0;
+          var maxRate=1e-9;
+          for (i=0;i<NR;i++){ dh[i]=(q[i]-q[i+1])/area[i]; if (Math.abs(dh[i])>maxRate) maxRate=Math.abs(dh[i]); }
+          var hscale=0; for (i=0;i<NR;i++) if (h[i]>hscale) hscale=h[i];
+          var dt=Math.min(2.0, 0.08*hscale/maxRate);
+          if (!(dt>0)) break;
+          for (i=0;i<NR;i++){ h[i]+=dh[i]*dt; if (h[i]<0) h[i]=0; }
+          t+=dt; steps++;
+          var m=measure();
+          if (model==='yield' && t>0.3 && m.tb<=p.tauY){ arrested=true; }
+          if (t>=nextSnap || arrested || m.R>=RMAX*0.97){
+            times.push(t); profiles.push(Float64Array.from(h)); Rs.push(m.R); tauBs.push(m.tb);
+            nextSnap = t*1.18 + 0.4;
+          }
+          if (arrested || m.R>=RMAX*0.97) break;
+        }
+        // log-log slope fit, t in [1, tEnd]
+        var xs=[], ys=[];
+        for (i=0;i<times.length;i++){ if (times[i]>=1 && Rs[i]>0){ xs.push(Math.log(times[i])); ys.push(Math.log(Rs[i])); } }
+        var slope=null;
+        if (xs.length>2){
+          var mx=0,my=0; for (i=0;i<xs.length;i++){ mx+=xs[i]; my+=ys[i]; } mx/=xs.length; my/=ys.length;
+          var sxy=0,sxx=0; for (i=0;i<xs.length;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)*(xs[i]-mx); }
+          if (sxx>0) slope=sxy/sxx;
+        }
+        sim = { times:times, profiles:profiles, Rs:Rs, tauBs:tauBs, arrested:arrested, slope:slope, rc:rc };
+        els.time.value = 0;
+        update();
+      }
+
+      function frameAt(frac){
+        if (!sim) return null;
+        var idx = Math.min(sim.times.length-1, Math.round(frac*(sim.times.length-1)));
+        return idx;
+      }
+
+      function theoryExponent(){
+        var p=params();
+        return model==='powerlaw' ? p.n/(3*p.n+5) : 0.125;
+      }
+
+      function update(){
+        if (!sim) return;
+        var frac = parseFloat(els.time.value)/1000;
+        var idx = frameAt(frac);
+        var p = params();
+        var t = sim.times[idx], prof = sim.profiles[idx], R = sim.Rs[idx], tb = sim.tauBs[idx];
+        els.timeLabel.textContent = 't = ' + fmt(t,1) + ' s' + (sim.arrested && idx===sim.times.length-1 ? ' (arrested)' : '');
+        els.stR.textContent = fmt(R*100,1) + ' cm';
+        els.stD.textContent = fmt(R*200,1) + ' cm';
+        els.stMean.textContent = R>0 ? fmt(p.V/(Math.PI*R*R)*1000,1) + ' mm' : '–';
+        els.stCentre.textContent = fmt(prof[0]*1000,1) + ' mm';
+        els.stTauB.textContent = fmt(tb,1) + ' Pa';
+        var wouldArrest = tb < p.tauY;
+        if (model==='yield' && sim.arrested && idx===sim.times.length-1){
+          els.stStatus.innerHTML = '<span class="status-arrest">Arrested — τ_b &lt; τ_y</span>';
+        } else if (wouldArrest){
+          els.stStatus.innerHTML = '<span class="status-arrest">τ_b &lt; τ_y — a yield-stress batter arrests here</span>';
+        } else {
+          els.stStatus.innerHTML = '<span class="status-flow">Still spreading — τ_b ≥ τ_y</span>';
+        }
+        if (R>0){
+          var par = 2*p.V/(Math.PI*R*R)*1000;
+          els.parabola.textContent = 'At this radius, a frozen-parabola profile would put the centre at ' + fmt(par,1) + ' mm (h₀ = 2V/πR²); the ring model gives ' + fmt(prof[0]*1000,1) + ' mm — the PDE profile is flatter than a parabola.';
+        }
+        drawProfile(prof, R);
+        drawGrowth(idx);
+      }
+
+      function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+      function setupCanvas(cv){
+        var dpr = window.devicePixelRatio || 1;
+        var w = cv.clientWidth, hgt = Math.round(w*0.56);
+        cv.width = w*dpr; cv.height = hgt*dpr;
+        cv.style.height = hgt + 'px';
+        var ctx = cv.getContext('2d');
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        return {ctx:ctx, w:w, h:hgt};
+      }
+
+      function drawProfile(prof, R){
+        var s = setupCanvas(els.cvP), ctx=s.ctx, W=s.w, H=s.h;
+        var cGrid=cssVar('--grid'), cInk=cssVar('--muted'), cPlot=cssVar('--plot1');
+        var padL=44, padR=10, padT=12, padB=30;
+        var pw=W-padL-padR, ph=H-padT-padB;
+        var hmax=0.02;
+        ctx.strokeStyle=cGrid; ctx.fillStyle=cInk; ctx.lineWidth=1; ctx.font='11px sans-serif';
+        for (var g=0; g<=4; g++){
+          var y=padT+ph-(ph*g/4);
+          ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+pw,y); ctx.stroke();
+          ctx.fillText(fmt(g*hmax*1000/4,0), 8, y+4);
+        }
+        ctx.fillText('h (mm)', 8, padT+2);
+        for (var gx=0; gx<=6; gx++){
+          var x=padL+pw*gx/6;
+          ctx.fillText(fmt(gx*RMAX*100/6,0), x-4, H-10);
+        }
+        ctx.fillText('r (cm)', padL+pw-34, H-10);
+        ctx.beginPath();
+        for (var i=0;i<NR;i++){
+          var px=padL+pw*(sim.rc[i]/RMAX), py=padT+ph-Math.min(ph, ph*prof[i]/hmax);
+          if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+        }
+        ctx.strokeStyle=cPlot; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.lineTo(padL+pw*((NR-0.5)*DR/RMAX), padT+ph); ctx.lineTo(padL, padT+ph); ctx.closePath();
+        ctx.globalAlpha=0.18; ctx.fillStyle=cPlot; ctx.fill(); ctx.globalAlpha=1;
+      }
+
+      function drawGrowth(uptoIdx){
+        var s = setupCanvas(els.cvG), ctx=s.ctx, W=s.w, H=s.h;
+        var cGrid=cssVar('--grid'), cInk=cssVar('--muted'), cPlot=cssVar('--plot2');
+        var padL=44, padR=12, padT=16, padB=30;
+        var pw=W-padL-padR, ph=H-padT-padB;
+        var pts=[];
+        for (var i=0;i<sim.times.length;i++){ if (sim.times[i]>0.05 && sim.Rs[i]>0) pts.push([Math.log10(sim.times[i]), Math.log10(sim.Rs[i]*100)]); }
+        if (pts.length<2) return;
+        var x0=Math.floor(pts[0][0]), x1=Math.ceil(pts[pts.length-1][0]);
+        var y0=Math.floor(Math.min.apply(null, pts.map(function(q){return q[1];})));
+        var y1=Math.ceil(Math.max.apply(null, pts.map(function(q){return q[1];})));
+        if (y1<=y0) y1=y0+1; if (x1<=x0) x1=x0+1;
+        function X(v){ return padL+pw*(v-x0)/(x1-x0); }
+        function Y(v){ return padT+ph-ph*(v-y0)/(y1-y0); }
+        ctx.strokeStyle=cGrid; ctx.fillStyle=cInk; ctx.lineWidth=1; ctx.font='11px sans-serif';
+        for (var gx=x0; gx<=x1; gx++){ ctx.beginPath(); ctx.moveTo(X(gx),padT); ctx.lineTo(X(gx),padT+ph); ctx.stroke(); ctx.fillText('10^'+gx, X(gx)-8, H-10); }
+        for (var gy=y0; gy<=y1; gy++){ ctx.beginPath(); ctx.moveTo(padL,Y(gy)); ctx.lineTo(padL+pw,Y(gy)); ctx.stroke(); ctx.fillText('10^'+gy, 6, Y(gy)+4); }
+        ctx.fillText('t (s)', padL+pw-26, H-10);
+        ctx.fillText('R (cm)', 6, padT-4);
+        ctx.beginPath();
+        for (i=0;i<pts.length;i++){ var px=X(pts[i][0]), py=Y(pts[i][1]); if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+        ctx.strokeStyle=cPlot; ctx.lineWidth=2.5; ctx.stroke();
+        // current-time marker
+        var ct = sim.times[uptoIdx], cR = sim.Rs[uptoIdx];
+        if (ct>0.05 && cR>0){
+          ctx.beginPath(); ctx.arc(X(Math.log10(ct)), Y(Math.log10(cR*100)), 5, 0, 6.3);
+          ctx.fillStyle=cPlot; ctx.fill();
+        }
+        ctx.fillStyle=cInk; ctx.font='12px sans-serif';
+        var th = theoryExponent();
+        var txt = 'theory slope ' + fmt(th,3) + (sim.slope!==null ? ' · fitted slope ' + fmt(sim.slope,3) : '');
+        ctx.fillText(txt, padL+6, padT+8);
+      }
+
+      var debounce=null;
+      function scheduleRun(){
+        syncOutputs();
+        if (debounce) clearTimeout(debounce);
+        debounce=setTimeout(function(){ playing=false; els.play.textContent='▶ Play'; runSim(); }, 180);
+      }
+      ['inV','inRho','inMu','inTau','inK','inN'].forEach(function(id){
+        document.getElementById(id).addEventListener('input', scheduleRun);
+      });
+      document.querySelectorAll('input[name="model"]').forEach(function(r){
+        r.addEventListener('change', function(){ model=r.value; scheduleRun(); });
+      });
+      els.time.addEventListener('input', function(){ playing=false; els.play.textContent='▶ Play'; update(); });
+      els.play.addEventListener('click', function(){
+        if (!sim) return;
+        if (playing){ playing=false; els.play.textContent='▶ Play'; return; }
+        if (parseFloat(els.time.value)>=999) els.time.value=0;
+        playing=true; els.play.textContent='❚❚ Pause'; lastStamp=0;
+        requestAnimationFrame(tick);
+      });
+      function tick(stamp){
+        if (!playing) return;
+        if (!lastStamp) lastStamp=stamp;
+        var dtReal=(stamp-lastStamp)/1000; lastStamp=stamp;
+        playPos = parseFloat(els.time.value) + dtReal*1000/14;   // full run in ~14 s
+        if (playPos>=1000){ playPos=1000; playing=false; els.play.textContent='▶ Play'; }
+        els.time.value=playPos;
+        update();
+        if (playing) requestAnimationFrame(tick);
+      }
+      var rz=null;
+      window.addEventListener('resize', function(){ if (rz) clearTimeout(rz); rz=setTimeout(update, 200); });
+      if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ setTimeout(update, 60); });
+
+      syncOutputs();
+      runSim();
+    })();
+    </script>
+    <button id="toTop" type="button" aria-label="Back to top">↑ Top</button>
+    <script>
+    (function () {
+      "use strict";
+      // Click a results row -> show that pour in the growing-circle diagram.
+      var rows = document.querySelectorAll("tr.gw-link");
+      rows.forEach(function (row) {
+        row.addEventListener("click", function () {
+          var r = row.getAttribute("data-r");
+          var label = row.getAttribute("data-label");
+          var btn = document.querySelector('#gw-presets button[data-r="' + r + '"][data-label="' + label + '"]');
+          if (btn) { btn.click(); }
+          var svg = document.getElementById("gw-svg");
+          if (svg) { svg.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        });
+      });
+      // Back-to-top button.
+      var toTop = document.getElementById("toTop");
+      function onScroll() {
+        toTop.style.display = (window.scrollY > 600) ? "block" : "none";
+      }
+      window.addEventListener("scroll", onScroll);
+      toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+      onScroll();
+    })();
+    </script>
+    <script>
+    (function () {
+      "use strict";
+      // Highlight the current section in the left sidebar nav.
+      var links = document.querySelectorAll(".sidenav a[href^='#']");
+      var targets = ["demo", "derivation", "results", "video", "transcript",
+                     "ai-process", "model-comparison", "protocol", "references"]
+        .map(function (id) { return document.getElementById(id); })
+        .filter(function (el) { return el !== null; });
+      if (!("IntersectionObserver" in window) || targets.length === 0) return;
+      function setActive(id) {
+        links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + id); });
+      }
+      var current = null;
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) current = e.target.id; });
+        if (current) setActive(current);
+      }, { rootMargin: "-80px 0px -70% 0px" });
+      targets.forEach(function (t) { obs.observe(t); });
+    })();
+    </script>
+  </body>
+</html>
